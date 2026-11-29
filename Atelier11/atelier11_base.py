@@ -68,23 +68,23 @@ class RockMaker(QDialog):
     def create_rock(self, subdivisions, amplitude, frequency, seed):
         # étape 1 : créer une sphère
 
-        sphere = cmds.polySphere(radius = 3, subdivisionsAxis=subdivisions, subdivisionsHeight=subdivisions, name="sphere_vertex" )[0]
-        vertices= []
-
-
+        sphere = cmds.polySphere(radius = 3, subdivisionsAxis=subdivisions, subdivisionsHeight=subdivisions, name="sphere_vertex" )[0]#Quand je cree la sphere
+        #Va se nommer sphere_vertex sur maya
+        vertices= cmds.ls(f"{sphere}.vtx[*]", flatten=True)#.vtx cible les vertices dans maya (points) et [*] prends tout les points
+        #Flatten = aplatir -->list pour les points/vertices
+ 
         # étape 2 : faire une for loop sur chacun des vertices
         for vertex in vertices:
             print (vertex)
-         
-
-        
+            x, y, z = cmds.pointPosition(vertex, local=True)#coordonner, espace local
+            
         # étape 3 : déplacer chaque vertex avec un valeur aléatoire (get_bump) * amplitude
-        
-
+            offset = self.get_bump(x, y, z, frequency, seed) * amplitude # deformation
+            cmds.move(offset, offset, offset, vertex, relative=True)# (x, y, z --> offset), position actuelle
 
         pass
 
-    def get_bump(x, y, z, frequency, seed):
+    def get_bump(self, x, y, z, frequency, seed): #ajouter le self pour fontionner create_rock
         return (math.sin(x * frequency + seed)
                 + math.sin(y * frequency + seed * 2)
                 + math.sin(z * frequency + seed * 3)) / 3
